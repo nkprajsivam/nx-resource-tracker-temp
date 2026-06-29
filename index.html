@@ -1,0 +1,1309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NX Resource Scheduler</title>
+  <link rel="stylesheet" href="styles.css?v=20260628-5">
+</head>
+<body>
+  <section id="authScreen" class="auth-screen">
+    <div class="welcome-panel">
+      <!-- Place the final AI-generated background video at public/videos/ai-resource-bg.mp4. Keep the video free of text and logos. -->
+      <video class="welcome-bg-video" autoplay muted loop playsinline preload="metadata" poster="public/images/ai-resource-bg-custom.png" aria-hidden="true">
+        <source src="public/videos/ai-resource-bg.mp4" type="video/mp4">
+      </video>
+      <div class="welcome-bg-poster" aria-hidden="true"></div>
+      <div class="welcome-bg-motion" aria-hidden="true"></div>
+      <div class="welcome-bg-overlay" aria-hidden="true"></div>
+      <div class="welcome-hero-card">
+        <div class="welcome-nav">
+          <img class="welcome-logo" src="assets/nx-logo.jpg" alt="NX Digital Technology logo">
+        </div>
+
+        <div class="welcome-content">
+          <p class="eyebrow">NX Digital Technology</p>
+          <h1>Welcome</h1>
+          <h2>Resource Management for Daily Project Execution</h2>
+          <p>Plan engineers, vehicles, project sites, and daily availability from one controlled scheduling workspace.</p>
+        </div>
+
+        <div class="auth-panel">
+          <div class="auth-card">
+            <div class="auth-tabs" role="tablist" aria-label="Authentication form">
+              <button id="showSigninBtn" type="button" data-auth-view="signin">Sign in</button>
+              <button id="showSignupBtn" type="button" data-auth-view="signup">Sign up</button>
+            </div>
+
+            <form id="signinForm" class="auth-form">
+              <div>
+                <p class="eyebrow">Welcome back</p>
+                <h2>Sign in</h2>
+              </div>
+              <label>
+                <span>Email ID</span>
+                <input id="signinEmail" type="email" required placeholder="manager@nx.local">
+              </label>
+              <label>
+                <span>Password</span>
+                <input id="signinPassword" type="password" required minlength="6" placeholder="Minimum 6 characters">
+              </label>
+              <button class="primary-btn" type="submit">Sign in</button>
+              <button id="forgotPasswordBtn" class="link-btn" type="button">Forgot password?</button>
+              <p class="auth-note">Demo manager login: manager@nx.local / manager123</p>
+            </form>
+
+            <form id="signupForm" class="auth-form">
+              <div>
+                <p class="eyebrow">Create account</p>
+                <h2>Sign up</h2>
+              </div>
+              <label>
+                <span>Full name</span>
+                <input id="signupName" type="text" required maxlength="80" placeholder="Your name">
+              </label>
+              <label>
+                <span>Email ID</span>
+                <input id="signupEmail" type="email" required placeholder="name@company.com">
+              </label>
+              <label>
+                <span>Password</span>
+                <input id="signupPassword" type="password" required minlength="6" placeholder="Minimum 6 characters">
+              </label>
+              <label>
+                <span>Account type</span>
+                <select id="signupRole">
+                  <option value="engineer">Engineer</option>
+                  <option value="site_engineer">Site Engineer</option>
+                  <option value="project_engineer">Project Engineer</option>
+                  <option value="technician">Technician</option>
+                  <option value="project_manager">Project Manager</option>
+                  <option value="project_coordinator">Project Coordinator</option>
+                  <option value="administrator">Administrator</option>
+                </select>
+              </label>
+              <button class="primary-btn" type="submit">Create account</button>
+            </form>
+
+            <form id="forgotForm" class="auth-form">
+              <div>
+                <p class="eyebrow">Password help</p>
+                <h2>Forgot password</h2>
+              </div>
+              <label>
+                <span>Email ID</span>
+                <input id="forgotEmail" type="email" required placeholder="Registered email">
+              </label>
+              <button class="primary-btn" type="submit">Send reset instruction</button>
+              <button id="backToSigninBtn" class="link-btn" type="button">Back to sign in</button>
+              <p class="auth-note">Prototype mode shows a reset message. Production needs secure email reset links.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell is-hidden">
+    <aside class="sidebar" aria-label="Scheduling controls">
+      <div class="brand">
+        <img class="brand-logo-img" src="assets/nx-logo.jpg" alt="NX Digital Technology logo">
+        <div>
+          <p class="eyebrow">Resource Scheduler</p>
+          <h1>Daily Project Planning</h1>
+        </div>
+      </div>
+
+      <nav class="module-nav" aria-label="Website modules">
+        <p class="field-label">Modules</p>
+        <button class="active" type="button" data-view="home">Home</button>
+        <button class="manager-only" type="button" data-view="executive">Dashboard</button>
+        <button type="button" data-view="overview">Today Board</button>
+        <button type="button" data-view="projectPlanner">Project Planner</button>
+        <button class="manager-only" type="button" data-view="projectSetup">Project Setup</button>
+        <button class="manager-only" type="button" data-view="resources">Resources</button>
+        <button type="button" data-view="resourceRequests">Resource Requests</button>
+        <button type="button" data-view="attendance">Attendance</button>
+        <button type="button" data-view="gatePass">Entry Permit</button>
+        <button type="button" data-view="reports">Reports</button>
+        <button type="button" data-view="engineer">Engineer View</button>
+        <button type="button" data-view="history">History</button>
+        <button type="button" data-view="settings">Settings</button>
+      </nav>
+
+      <section class="sidebar-actions">
+        <button id="openScheduleBtn" class="primary-btn" type="button">Schedule a Resource</button>
+        <button id="signOutBtn" class="secondary-btn compact-inline signout-btn" type="button">Sign out</button>
+      </section>
+
+      <section class="control-section is-hidden">
+        <p class="field-label">Role view</p>
+        <div class="segmented" role="tablist" aria-label="Role view">
+          <button id="managerModeBtn" class="active" type="button" data-role-mode="manager">Manager</button>
+          <button id="engineerModeBtn" type="button" data-role-mode="engineer">Engineer</button>
+        </div>
+      </section>
+
+      <section class="control-section planning-filter">
+        <label class="field-label" for="dateInput">Schedule date</label>
+        <div class="date-row">
+          <button id="prevDateBtn" class="icon-btn" type="button" aria-label="Previous day">Prev</button>
+          <input id="dateInput" class="control" type="date">
+          <button id="nextDateBtn" class="icon-btn" type="button" aria-label="Next day">Next</button>
+        </div>
+        <button id="todayBtn" class="secondary-btn compact" type="button">Today</button>
+      </section>
+
+      <section class="control-section planning-filter">
+        <label class="field-label" for="memberSearch">Find resource</label>
+        <div class="search-row">
+          <input id="memberSearch" class="control" type="search" placeholder="Name, role, team, vehicle" list="memberSuggestions">
+          <datalist id="memberSuggestions"></datalist>
+          <button id="locateBtn" class="icon-btn" type="button" title="Locate member" aria-label="Locate member">Go</button>
+        </div>
+      </section>
+
+      <section class="control-section planning-filter">
+        <p class="field-label">Department</p>
+        <div id="departmentFilters" class="chip-stack" aria-label="Department filter"></div>
+      </section>
+
+      <section class="control-section planning-filter">
+        <label class="field-label" for="statusFilter">Status</label>
+        <select id="statusFilter" class="control">
+          <option value="all">All statuses</option>
+          <option value="Assigned">Assigned</option>
+          <option value="Available">Available</option>
+          <option value="Leave">Leave</option>
+          <option value="Annual Leave">Annual Leave</option>
+          <option value="Sick Leave">Sick Leave</option>
+          <option value="Absent">Absent</option>
+        </select>
+      </section>
+
+      <section class="control-section planning-filter">
+        <label class="field-label" for="projectFilter">Project</label>
+        <select id="projectFilter" class="control"></select>
+      </section>
+
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="dateCaption">Schedule</p>
+          <h2 id="moduleTitle">Project-Wise Resource Scheduling</h2>
+          <p id="moduleSubtitle" class="topbar-subtitle">Engineer & Manager Resource Scheduler</p>
+        </div>
+        <div class="publish-panel">
+          <span id="signedInUser" class="pill">Not signed in</span>
+          <span id="syncStatus" class="pill">Local website prototype</span>
+          <button id="publishBtn" class="primary-btn" type="button">Mark schedule ready</button>
+        </div>
+      </header>
+
+      <section id="dailyMetrics" class="metric-grid" aria-label="Daily metrics">
+        <article class="metric">
+          <span class="metric-label">Assigned</span>
+          <strong id="assignedMetric">0</strong>
+          <small id="assignedHint">0% utilization</small>
+        </article>
+        <article class="metric">
+          <span class="metric-label">Available</span>
+          <strong id="availableMetric">0</strong>
+          <small>Ready for allocation</small>
+        </article>
+        <article class="metric">
+          <span class="metric-label">On leave</span>
+          <strong id="leaveMetric">0</strong>
+          <small>Excluded from capacity</small>
+        </article>
+        <article class="metric">
+          <span class="metric-label">Annual leave</span>
+          <strong id="annualLeaveMetric">0</strong>
+          <small>AL attendance code</small>
+        </article>
+        <article class="metric">
+          <span class="metric-label">Active projects</span>
+          <strong id="projectMetric">0</strong>
+          <small id="vehicleHint">0 vehicles used</small>
+        </article>
+        <article class="metric warning-metric">
+          <span class="metric-label">Multi-project</span>
+          <strong id="multiMetric">0</strong>
+          <small>People split today</small>
+        </article>
+      </section>
+
+      <section id="homeView" class="view active">
+        <section class="panel home-panel">
+          <div class="home-message">
+            <p class="eyebrow">NX Resource Tracker</p>
+            <h3>Welcome to Daily Resource Control</h3>
+            <p>Manage resource allocation, project schedules, attendance, entry permits, requests, and reports from one workspace.</p>
+          </div>
+          <div class="home-action-grid">
+            <button type="button" data-view="executive">Open Dashboard</button>
+            <button type="button" data-view="projectPlanner">Project Planner</button>
+            <button type="button" data-view="resourceRequests">Resource Requests</button>
+            <button type="button" data-view="gatePass">Entry Permits</button>
+            <button type="button" data-view="reports">Reports</button>
+            <button type="button" data-view="settings">Settings</button>
+          </div>
+        </section>
+        <section class="panel home-chat-panel" aria-labelledby="homeChatTitle">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Resource Assistant</p>
+              <h3 id="homeChatTitle">Ask About Today’s Allocation</h3>
+            </div>
+            <span class="pill">Live schedule</span>
+          </div>
+          <div id="homeChatLog" class="home-chat-log" aria-live="polite">
+            <div class="chat-message bot">
+              <strong>Resource Assistant</strong>
+              <p>Ask questions like “Where is Jagdish today?” or “Where is Anandu today?”</p>
+            </div>
+          </div>
+          <form id="homeChatForm" class="home-chat-form">
+            <input id="homeChatInput" type="text" list="memberSuggestions" placeholder="Ask: Where is Nagaraj today?" autocomplete="off">
+            <button class="primary-btn compact-inline" type="submit">Ask</button>
+          </form>
+        </section>
+      </section>
+
+      <section id="executiveView" class="view manager-only">
+        <section class="executive-hero">
+          <div>
+            <p class="eyebrow">Overview</p>
+            <h3>Resource Allocation Dashboard</h3>
+            <span class="executive-live-label">Live view for resources, utilization, vehicles, allocation hours, projects, and risk</span>
+          </div>
+          <div class="executive-score">
+            <span>Utilization</span>
+            <strong id="execUtilization">0%</strong>
+          </div>
+        </section>
+
+        <section id="executiveDashboard" class="executive-grid" aria-label="Executive dashboard"></section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Project Intelligence</p>
+              <h3>Load, Capacity, and Activity Summary</h3>
+            </div>
+            <span id="execProjectCount" class="pill">0 projects</span>
+          </div>
+          <div id="executiveProjectTable" class="executive-project-table"></div>
+        </section>
+      </section>
+
+      <section id="overviewView" class="view">
+        <div class="workspace-grid">
+          <section class="panel roster-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Live roster</p>
+                <h3>Daily Assignments</h3>
+              </div>
+              <span id="resultCount" class="pill">0 people</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Role</th>
+                    <th>Team</th>
+                    <th>Vehicle</th>
+                    <th>Project / Location</th>
+                    <th>Work focus</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="rosterBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <aside class="side-stack">
+            <section class="panel locate-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">One click location</p>
+                  <h3 id="selectedTitle">Select a resource</h3>
+                </div>
+                <span id="selectedStatus" class="status-badge muted">Ready</span>
+              </div>
+              <dl id="selectedDetails" class="detail-list">
+                <div>
+                  <dt>Location</dt>
+                  <dd>Search or choose a row to see where the person is assigned.</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section class="panel manager-only">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Manager scheduler</p>
+                  <h3>Assign Resource</h3>
+                </div>
+              </div>
+              <form id="assignmentForm" class="assignment-form">
+                <label>
+                  <span>Member</span>
+                  <select id="formMember" required></select>
+                </label>
+                <label>
+                  <span>Status</span>
+                  <select id="formStatus" required>
+                    <option value="Assigned">Assigned</option>
+                    <option value="Available">Available</option>
+                    <option value="Leave">Leave</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Projects</span>
+                  <select id="formProject" multiple size="5"></select>
+                </label>
+                <label>
+                  <span>Shift</span>
+                  <select id="formShift">
+                    <option>Day</option>
+                    <option>Night</option>
+                    <option>Standby</option>
+                    <option>Remote</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Work type</span>
+                  <select id="formWorkType">
+                    <option>Site work</option>
+                    <option>Testing</option>
+                    <option>Configuration</option>
+                  <option>Documentation</option>
+                  <option>Support</option>
+                  <option>Absent</option>
+                  <option>Annual Leave</option>
+                  <option>Sick Leave</option>
+                </select>
+              </label>
+                <label>
+                  <span>Notes</span>
+                  <input id="formNotes" type="text" placeholder="Daily instruction or site contact">
+                </label>
+                <button class="primary-btn" type="submit">Save daily schedule</button>
+              </form>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section id="resourcesView" class="view manager-only">
+        <div class="resource-grid resource-directory-layout">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">People Directory</p>
+                <h3>Engineers, Technicians, and Managers</h3>
+              </div>
+              <div class="panel-actions">
+                <span id="resourceCount" class="pill">0 resources</span>
+                <button id="openResourceDialogBtn" class="primary-btn compact-inline" type="button">Add Resource</button>
+              </div>
+            </div>
+            <div id="resourceDirectory" class="resource-directory"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="resourceRequestsView" class="view">
+        <div class="resource-grid">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Resource Request</p>
+                <h3>Request Engineers and Technicians</h3>
+              </div>
+            </div>
+            <form id="resourceRequestForm" class="project-form">
+              <label class="span-2">
+                <span>Activity / Task</span>
+                <textarea id="requestActivity" rows="4" maxlength="500" required placeholder="Describe the activity, task, or scope required at site"></textarea>
+              </label>
+              <label>
+                <span>From Date</span>
+                <input id="requestDate" type="date" required>
+              </label>
+              <label>
+                <span>To Date</span>
+                <input id="requestToDate" type="date" required>
+              </label>
+              <label>
+                <span>Time</span>
+                <input id="requestTime" type="time" required>
+              </label>
+              <label>
+                <span>Shift Type</span>
+                <select id="requestShiftType" required>
+                  <option value="">Select shift</option>
+                  <option>Day</option>
+                  <option>Night</option>
+                </select>
+              </label>
+              <label>
+                <span>Location</span>
+                <input id="requestLocation" type="text" maxlength="140" required placeholder="Site location">
+              </label>
+              <label>
+                <span>Project Name</span>
+                <select id="requestProjectName" required></select>
+              </label>
+              <fieldset id="requestNewProjectFields" class="permission-grid span-2" hidden>
+                <legend>New Project Details</legend>
+                <label>
+                  <span>New Project Name</span>
+                  <input id="requestNewProjectName" type="text" maxlength="140" placeholder="Project / site name">
+                </label>
+                <label>
+                  <span>Department</span>
+                  <select id="requestNewProjectDepartment"></select>
+                </label>
+                <label>
+                  <span>Location</span>
+                  <input id="requestNewProjectLocation" type="text" maxlength="140" placeholder="Site location">
+                </label>
+                <label>
+                  <span>Complete Scope Details</span>
+                  <textarea id="requestNewProjectScope" rows="3" maxlength="500" placeholder="Client, site, scope, and activity details"></textarea>
+                </label>
+                <p id="requestNewProjectHint" class="muted-text span-2">Project Manager, Project Engineer, Engineer, Coordinator, or Administrator can add new project details.</p>
+              </fieldset>
+              <label>
+                <span>Required Number of Technicians</span>
+                <input id="requestTechnicianCount" type="number" min="0" max="100" required value="0">
+              </label>
+              <label>
+                <span>Required Number of Engineers</span>
+                <input id="requestEngineerCount" type="number" min="0" max="100" required value="0">
+              </label>
+              <label>
+                <span>Client Name</span>
+                <input id="requestClientName" type="text" maxlength="120" required placeholder="Client name">
+              </label>
+              <label class="span-2">
+                <span>Scope of Work Documents</span>
+                <input id="requestScopeDocument" type="file" required>
+              </label>
+              <button class="primary-btn span-2" type="submit">Submit Resource Request</button>
+            </form>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Coordinator Queue</p>
+                <h3>Submitted Resource Requests</h3>
+              </div>
+              <span id="resourceRequestCount" class="pill">0 requests</span>
+            </div>
+            <div id="resourceRequestList" class="request-table"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="profilesView" class="view">
+        <div class="profile-settings-stack">
+          <section class="panel admin-only">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Profiles & Permissions</p>
+                <h3>Create Login Profiles</h3>
+              </div>
+              <span id="profileCount" class="pill">0 profiles</span>
+            </div>
+            <form id="profileForm" class="project-form">
+              <label class="span-2">
+                <span>Edit existing profile</span>
+                <select id="editProfileSelect"></select>
+              </label>
+              <label>
+                <span>Full Name</span>
+                <input id="profileName" type="text" maxlength="80" required placeholder="Profile name">
+              </label>
+              <label>
+                <span>Email ID</span>
+                <input id="profileEmail" type="email" required placeholder="name@company.com">
+              </label>
+              <label>
+                <span>Temporary Password</span>
+                <input id="profilePassword" type="text" minlength="6" placeholder="Auto generated for new profile">
+              </label>
+              <div class="temp-password-box">
+                <span>3 days validity. User must change password on next sign-on.</span>
+                <button id="generateTempPasswordBtn" class="secondary-btn compact-inline" type="button">Generate</button>
+              </div>
+              <label>
+                <span>Role</span>
+                <select id="profileRole">
+                  <option value="project_manager">Project Manager</option>
+                  <option value="site_engineer">Site Engineer</option>
+                  <option value="project_engineer">Project Engineer</option>
+                  <option value="engineer">Engineer</option>
+                  <option value="technician">Technician</option>
+                  <option value="project_coordinator">Project Coordinator</option>
+                  <option value="administrator">Administrator</option>
+                </select>
+              </label>
+              <label class="span-2">
+                <span>Linked resource</span>
+                <select id="profileLinkedMember"></select>
+              </label>
+              <fieldset class="permission-grid span-2">
+                <legend>Module Permissions</legend>
+                <div id="profilePermissions"></div>
+              </fieldset>
+              <div class="form-actions span-2">
+                <button id="profileSubmitBtn" class="primary-btn" type="submit">Create profile</button>
+                <button id="clearProfileFormBtn" class="secondary-btn" type="button">New profile</button>
+                <button id="deleteProfileBtn" class="danger-btn" type="button">Delete profile</button>
+              </div>
+            </form>
+            <div id="profileDirectory" class="profile-directory"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Password Security</p>
+                <h3>Change Password</h3>
+              </div>
+            </div>
+            <form id="passwordForm" class="project-form">
+              <label>
+                <span>Current Password</span>
+                <input id="currentPassword" type="password" required minlength="6">
+              </label>
+              <label>
+                <span>New Password</span>
+                <input id="newPassword" type="password" required minlength="6">
+              </label>
+              <label>
+                <span>Captcha</span>
+                <input id="captchaAnswer" type="text" required placeholder="Enter captcha answer">
+              </label>
+              <div class="captcha-box">
+                <strong id="captchaQuestion">0 + 0 = ?</strong>
+                <button id="refreshCaptchaBtn" class="secondary-btn compact-inline" type="button">Refresh</button>
+              </div>
+              <button class="primary-btn span-2" type="submit">Change Password</button>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <section id="projectPlannerView" class="view">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Project-Wise Board</p>
+              <h3>Project-Wise Resource Scheduling</h3>
+            </div>
+            <div class="panel-actions">
+              <button id="exportPdfBtn" class="secondary-btn compact-inline" type="button">Export Project Planner PDF</button>
+              <button id="emailPlannerBtn" class="secondary-btn compact-inline" type="button">Email Schedule</button>
+              <span id="boardCount" class="pill">0 assignments</span>
+            </div>
+          </div>
+          <div id="projectPlannerSummary" class="planner-summary-grid" aria-label="Project resource count summary"></div>
+          <div id="projectBoard" class="project-board"></div>
+        </section>
+      </section>
+
+      <section id="attendanceView" class="view">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Attendance</p>
+              <h3>Resource Attendance From Allocation</h3>
+            </div>
+            <div class="panel-actions">
+              <button id="attendanceExportBtn" class="secondary-btn compact-inline" type="button">Export Attendance</button>
+              <span id="attendanceCount" class="pill">0 resources</span>
+            </div>
+          </div>
+          <div id="attendanceSummary" class="attendance-summary-grid"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Resource</th>
+                  <th>Department</th>
+                  <th>Project / Site</th>
+                  <th>Shift</th>
+                  <th>Vehicle</th>
+                  <th>Remarks</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="gatePassView" class="view">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Entry Permit</p>
+              <h3>Entity Entry Permit Status</h3>
+            </div>
+            <div class="panel-actions">
+              <button id="prepareGatePassEmailsBtn" class="secondary-btn compact-inline" type="button">Prepare Renewal Emails</button>
+              <select id="gatePassExportFormat" class="compact-select" aria-label="Entry permit export format">
+                <option value="csv">CSV</option>
+                <option value="pdf">PDF</option>
+                <option value="excel">Excel</option>
+              </select>
+              <button id="exportGatePassBtn" class="secondary-btn compact-inline" type="button">Export List</button>
+              <button id="openGatePassDialogBtn" class="primary-btn compact-inline" type="button">Add Entry Permit</button>
+              <span id="gatePassCount" class="pill">0 entry permits</span>
+            </div>
+          </div>
+          <div id="gatePassSummary" class="gate-pass-summary-grid"></div>
+          <div class="gate-pass-toolbar">
+            <label>
+              <span>Entity</span>
+              <select id="gatePassFilterEntity"></select>
+            </label>
+            <label>
+              <span>Status</span>
+              <select id="gatePassFilterStatus"></select>
+            </label>
+            <label>
+              <span>Expiry</span>
+              <select id="gatePassFilterExpiry">
+                <option value="all">All expiry</option>
+                <option value="due">Expiring within 30 days</option>
+                <option value="expired">Expired</option>
+                <option value="valid">Valid</option>
+                <option value="inReview">In review</option>
+              </select>
+            </label>
+            <label>
+              <span>Find Resource</span>
+              <input id="gatePassSearch" type="search" maxlength="120" placeholder="Name, permit number, entity">
+            </label>
+          </div>
+          <div id="gatePassDirectory" class="gate-pass-directory"></div>
+        </section>
+      </section>
+
+      <section id="reportsView" class="view">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Reports</p>
+              <h3>Project Planner & Attendance Exports</h3>
+            </div>
+            <span class="pill">CSV / PDF / Excel</span>
+          </div>
+          <form id="reportBuilderForm" class="project-form report-builder-form">
+            <label>
+              <span>Report Module</span>
+              <select id="reportModule" required>
+                <option value="projectPlanner">Project Planner</option>
+                <option value="attendance">Attendance</option>
+              </select>
+            </label>
+            <label>
+              <span>Period</span>
+              <select id="reportPeriod" required>
+                <option value="daily">Daily</option>
+                <option value="monthly">Monthly</option>
+                <option value="custom">Custom Dates</option>
+              </select>
+            </label>
+            <label>
+              <span>Daily Date</span>
+              <input id="reportDate" type="date" required>
+            </label>
+            <label>
+              <span>Monthly Period</span>
+              <input id="reportMonth" type="month">
+            </label>
+            <label>
+              <span>Custom From Date</span>
+              <input id="reportFromDate" type="date">
+            </label>
+            <label>
+              <span>Custom To Date</span>
+              <input id="reportToDate" type="date">
+            </label>
+            <label>
+              <span>Employee</span>
+              <select id="reportEmployee"></select>
+            </label>
+            <label>
+              <span>Export Format</span>
+              <select id="reportFormat" required>
+                <option value="csv">CSV</option>
+                <option value="pdf">PDF</option>
+                <option value="excel">Excel</option>
+              </select>
+            </label>
+            <fieldset class="permission-grid span-2">
+              <legend>Select Required Fields</legend>
+              <div id="reportBuilderFields" class="report-field-grid"></div>
+            </fieldset>
+            <div class="form-actions span-2">
+              <button id="reportBuilderExportBtn" class="primary-btn" type="submit">Create Report</button>
+            </div>
+          </form>
+        </section>
+      </section>
+
+      <section id="projectSetupView" class="view manager-only">
+        <section class="panel manager-only project-setup-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Project setup</p>
+              <h3>Add, edit, or delete project</h3>
+            </div>
+          </div>
+          <form id="projectForm" class="project-form">
+            <label class="span-2">
+              <span>Edit existing project</span>
+              <select id="editProjectSelect"></select>
+            </label>
+            <input id="projectFormMode" type="hidden" value="add">
+            <label>
+              <span>Project name</span>
+              <input id="newProjectName" type="text" maxlength="80" required placeholder="Client / site name">
+            </label>
+            <label>
+              <span>Department owner</span>
+              <select id="newProjectDepartment"></select>
+            </label>
+            <label>
+              <span>Location</span>
+              <input id="newProjectLocation" type="text" maxlength="80" placeholder="Site location">
+            </label>
+            <label class="span-2">
+              <span>Scope / target works</span>
+              <input id="newProjectTarget" type="text" maxlength="180" required placeholder="What the team will do">
+            </label>
+            <div class="form-actions span-2">
+              <button id="projectSubmitBtn" class="primary-btn" type="submit">Add project</button>
+              <button id="clearProjectFormBtn" class="secondary-btn" type="button">New project</button>
+              <button id="deleteProjectBtn" class="danger-btn" type="button">Delete project</button>
+            </div>
+          </form>
+        </section>
+      </section>
+
+      <section id="moveResourceView" class="view manager-only">
+        <section class="panel manager-only project-setup-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Move resource</p>
+              <h3>Transfer from one project to another</h3>
+            </div>
+          </div>
+          <form id="moveResourceForm" class="project-form">
+            <label>
+              <span>Resource</span>
+              <select id="moveMemberSelect"></select>
+            </label>
+            <label>
+              <span>From project</span>
+              <select id="moveFromProject"></select>
+            </label>
+            <label>
+              <span>To project</span>
+              <select id="moveToProject"></select>
+            </label>
+            <label>
+              <span>Move note</span>
+              <input id="moveNotes" type="text" maxlength="140" placeholder="Reason or instruction">
+            </label>
+            <button class="primary-btn span-2" type="submit">Move resource</button>
+          </form>
+        </section>
+      </section>
+
+      <section id="engineerView" class="view">
+        <div class="engineer-grid">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Engineer portal</p>
+                <h3>My Schedule</h3>
+              </div>
+              <select id="engineerSelect" class="compact-select" aria-label="Choose engineer"></select>
+            </div>
+            <div id="engineerSchedule" class="engineer-schedule"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Engineer update</p>
+                <h3>Submit availability note</h3>
+              </div>
+            </div>
+            <form id="requestForm" class="assignment-form">
+              <label>
+                <span>Request type</span>
+                <select id="requestType">
+                  <option>Availability update</option>
+                  <option>Leave request</option>
+                  <option>Project issue</option>
+                  <option>Vehicle issue</option>
+                </select>
+              </label>
+              <label>
+                <span>Message</span>
+                <input id="requestMessage" type="text" maxlength="180" required placeholder="Short update for manager">
+              </label>
+              <button class="primary-btn" type="submit">Submit to manager</button>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <section id="historyView" class="view">
+        <div class="history-grid">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Activity log</p>
+                <h3>Schedule Changes</h3>
+              </div>
+              <span id="auditCount" class="pill">0 updates</span>
+            </div>
+            <div id="auditLog" class="audit-log"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Website readiness</p>
+                <h3>Next backend step</h3>
+              </div>
+            </div>
+            <div class="readiness-list">
+              <div><strong>Authentication</strong><span>Manager and engineer login with role permissions.</span></div>
+              <div><strong>Database</strong><span>Shared schedules, projects, users, vehicles, leave, and audit history.</span></div>
+              <div><strong>API</strong><span>Daily schedule create, update, approve, export, and notification endpoints.</span></div>
+              <div><strong>Deployment</strong><span>Host on your company server, Microsoft 365/Azure, or another approved cloud.</span></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="settingsView" class="view">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Profiles & Security</p>
+              <h3>Administrator and Manager Access</h3>
+            </div>
+          </div>
+          <div class="settings-profile-grid">
+            <button class="settings-profile-card admin-only" type="button" data-settings-profile-action="create">
+              <strong>Create a Profile</strong>
+              <span>Add users, roles, temporary password, and module permissions.</span>
+            </button>
+            <button class="settings-profile-card" type="button" data-settings-profile-action="password">
+              <strong>Change Password</strong>
+              <span>Update password with captcha validation.</span>
+            </button>
+            <button class="settings-profile-card" type="button" data-settings-profile-action="mfa">
+              <strong>Multi Factor Authentication</strong>
+              <span>Prototype setting for Microsoft Authenticator or email OTP rollout.</span>
+            </button>
+            <button class="settings-profile-card" type="button" data-settings-profile-action="view">
+              <strong>Changing the Profile View</strong>
+              <span>Open the profile permission view and switch role access.</span>
+            </button>
+            <article class="settings-profile-card suggestion-card">
+              <strong>Suggested Controls</strong>
+              <span>Add session timeout, login audit, SSO with Microsoft 365, and approval workflow for new project creation.</span>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Settings</p>
+              <h3>Website Actions</h3>
+            </div>
+          </div>
+          <div class="settings-actions">
+            <button id="clearFiltersBtn" class="secondary-btn" type="button">Clear filters</button>
+            <button id="copySourceBtn" class="secondary-btn" type="button">Copy sample day</button>
+            <button id="exportCsvBtn" class="secondary-btn" type="button">Export daily CSV</button>
+            <button id="exportJsonBtn" class="secondary-btn admin-only" type="button">Backup JSON</button>
+            <label class="secondary-btn file-btn admin-only" for="importJsonInput">Restore JSON</label>
+            <input id="importJsonInput" class="visually-hidden" type="file" accept="application/json">
+            <button id="resetBtn" class="danger-btn admin-only" type="button">Reset demo data</button>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="scheduleDialog" class="modal-dialog">
+    <form id="scheduleResourceForm" class="modal-form">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Daily Batch</p>
+          <h3>Schedule a Resource</h3>
+        </div>
+        <button id="closeScheduleBtn" class="icon-close" type="button" aria-label="Close">X</button>
+      </div>
+      <div class="schedule-grid">
+        <label>
+          <span>From Date</span>
+          <input id="scheduleFromDate" type="date" required>
+        </label>
+        <label>
+          <span>To Date</span>
+          <input id="scheduleToDate" type="date" required>
+        </label>
+        <label>
+          <span>Technicians</span>
+          <select id="scheduleTechnician" multiple size="6" required></select>
+        </label>
+        <label>
+          <span>Engineer Name</span>
+          <select id="scheduleEngineer" required></select>
+        </label>
+        <label>
+          <span>Reporting Manager</span>
+          <select id="scheduleManager" required></select>
+        </label>
+        <label>
+          <span>Shift</span>
+          <select id="scheduleShift" required>
+            <option>Day</option>
+            <option>Night</option>
+          </select>
+        </label>
+        <label>
+          <span>Shift Time From</span>
+          <input id="scheduleSiteFrom" type="time" required>
+        </label>
+        <label>
+          <span>Shift Time To</span>
+          <input id="scheduleSiteTo" type="time" required>
+        </label>
+        <label>
+          <span>Vehicle Number</span>
+          <input id="scheduleVehicleNumber" type="text" maxlength="60" placeholder="Vehicle number">
+        </label>
+        <label class="span-2">
+          <span>Site Location</span>
+          <input id="scheduleSiteLocation" type="text" maxlength="140" placeholder="Project site location">
+        </label>
+        <label>
+          <span>Project Contact Person</span>
+          <select id="scheduleProjectContact" required></select>
+        </label>
+        <label>
+          <span>Client Site Contact</span>
+          <input id="scheduleClientContact" type="text" maxlength="140" placeholder="Client name / phone">
+        </label>
+      </div>
+      <div class="project-line-grid">
+        <section class="project-line">
+          <h4>Project 1</h4>
+          <label>
+            <span>Project Name</span>
+            <select id="scheduleProject1" required></select>
+          </label>
+          <label>
+            <span>Activity In Details</span>
+            <textarea id="scheduleActivity1" maxlength="500" required placeholder="Detailed activity for Project 1"></textarea>
+          </label>
+          <label>
+            <span>Required Tools In Details</span>
+            <textarea id="scheduleTools1" maxlength="500" placeholder="Tools, testers, cable, access card, ladder, etc."></textarea>
+          </label>
+        </section>
+        <section class="project-line">
+          <h4>Project 2</h4>
+          <label>
+            <span>Project Name</span>
+            <select id="scheduleProject2"></select>
+          </label>
+          <label>
+            <span>Activity In Details</span>
+            <textarea id="scheduleActivity2" maxlength="500" placeholder="Detailed activity for Project 2"></textarea>
+          </label>
+          <label>
+            <span>Required Tools In Details</span>
+            <textarea id="scheduleTools2" maxlength="500" placeholder="Tools required for Project 2"></textarea>
+          </label>
+        </section>
+        <section class="project-line">
+          <h4>Project 3</h4>
+          <label>
+            <span>Project Name</span>
+            <select id="scheduleProject3"></select>
+          </label>
+          <label>
+            <span>Activity In Details</span>
+            <textarea id="scheduleActivity3" maxlength="500" placeholder="Detailed activity for Project 3"></textarea>
+          </label>
+          <label>
+            <span>Required Tools In Details</span>
+            <textarea id="scheduleTools3" maxlength="500" placeholder="Tools required for Project 3"></textarea>
+          </label>
+        </section>
+      </div>
+      <div class="schedule-note">
+        <strong>Advance scheduling</strong>
+        <span>Use the date range to schedule technicians and engineers one day or several days in advance.</span>
+      </div>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="cancelScheduleBtn" type="button">Cancel</button>
+        <button class="primary-btn" type="submit">Save Resource Schedule</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="resourceDialog" class="modal-dialog resource-dialog">
+    <form id="resourceForm" class="modal-form">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Resource Master</p>
+          <h3 id="resourceDialogTitle">Add, Edit, or Delete Resource</h3>
+        </div>
+        <button id="closeResourceDialogBtn" class="icon-close" type="button" aria-label="Close">X</button>
+      </div>
+      <div class="project-form dialog-form-grid">
+        <label class="span-2">
+          <span>Selected resource</span>
+          <select id="editResourceSelect"></select>
+        </label>
+        <input id="resourceFormMode" type="hidden" value="add">
+        <label>
+          <span>Full Name</span>
+          <input id="resourceFullName" type="text" maxlength="90" required placeholder="Full name">
+        </label>
+        <label>
+          <span>Staff ID</span>
+          <input id="resourceStaffId" type="text" maxlength="40" required placeholder="NX-001">
+        </label>
+        <label>
+          <span>Phone Number</span>
+          <input id="resourcePhone" type="tel" maxlength="30" placeholder="+971...">
+        </label>
+        <label>
+          <span>Email ID</span>
+          <input id="resourceEmail" type="email" maxlength="100" placeholder="name@company.com">
+        </label>
+        <label>
+          <span>Department</span>
+          <select id="resourceDepartment"></select>
+        </label>
+        <label>
+          <span>Designation</span>
+          <input id="resourceDesignation" type="text" maxlength="80" required placeholder="Engineer, Technician, Manager">
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button id="deleteResourceBtn" class="danger-btn" type="button">Delete resource</button>
+        <button id="clearResourceFormBtn" class="secondary-btn" type="button">New resource</button>
+        <button id="resourceSubmitBtn" class="primary-btn" type="submit">Add resource</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="gatePassDialog" class="modal-dialog gate-pass-dialog">
+    <form id="gatePassForm" class="modal-form">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Entry Permit Master</p>
+          <h3 id="gatePassDialogTitle">Add, Edit, or Delete Entry Permit</h3>
+        </div>
+        <button id="closeGatePassDialogBtn" class="icon-close" type="button" aria-label="Close">X</button>
+      </div>
+      <div class="project-form dialog-form-grid">
+        <label class="span-2">
+          <span>Selected Entry Permit</span>
+          <select id="editGatePassSelect"></select>
+        </label>
+        <input id="gatePassFormMode" type="hidden" value="add">
+        <label>
+          <span>Resource</span>
+          <select id="gatePassResource" required></select>
+        </label>
+        <label>
+          <span>Entity</span>
+          <select id="gatePassEntity" required></select>
+        </label>
+        <label>
+          <span>Full Name</span>
+          <input id="gatePassFullName" type="text" maxlength="100" required placeholder="Full name as per entry permit">
+        </label>
+        <label>
+          <span>Entry Permit Number</span>
+          <input id="gatePassNumber" type="text" maxlength="80" required placeholder="Entry permit number">
+        </label>
+        <label>
+          <span>Entry Permit Applied Date</span>
+          <input id="gatePassAppliedDate" type="date" required>
+        </label>
+        <label>
+          <span>Issue Date</span>
+          <input id="gatePassIssueDate" type="date">
+        </label>
+        <label>
+          <span>Status</span>
+          <select id="gatePassStatus" required></select>
+        </label>
+        <label>
+          <span>Expired Date</span>
+          <input id="gatePassExpiryDate" type="date">
+        </label>
+        <label class="span-2">
+          <span>Coordinator Email</span>
+          <input id="gatePassCoordinatorEmail" type="email" maxlength="140" placeholder="coordinator@company.com">
+        </label>
+        <label class="span-2">
+          <span>Notes</span>
+          <textarea id="gatePassNotes" rows="3" maxlength="360" placeholder="Renewal remarks, application comments, or entity feedback"></textarea>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button id="deleteGatePassBtn" class="danger-btn" type="button">Delete entry permit</button>
+        <button id="clearGatePassFormBtn" class="secondary-btn" type="button">New entry permit</button>
+        <button id="gatePassSubmitBtn" class="primary-btn" type="submit">Save entry permit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dashboardDetailDialog" class="modal-dialog detail-dialog">
+    <div class="modal-form">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Dashboard Details</p>
+          <h3 id="dashboardDetailTitle">Details</h3>
+        </div>
+        <button id="closeDashboardDetailBtn" class="icon-close" type="button" aria-label="Close">X</button>
+      </div>
+      <div id="dashboardDetailBody" class="detail-modal-body"></div>
+      <div class="modal-actions">
+        <button id="dashboardDetailActionBtn" class="primary-btn" type="button">Open Module</button>
+        <button id="dashboardDetailCancelBtn" class="secondary-btn" type="button">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="reportDialog" class="modal-dialog report-dialog">
+    <form id="reportFieldForm" class="modal-form">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Customize Report</p>
+          <h3 id="reportDialogTitle">Project Planner Fields</h3>
+        </div>
+        <button id="closeReportDialogBtn" class="icon-close" type="button" aria-label="Close">X</button>
+      </div>
+      <p id="reportDialogHint" class="modal-copy">Choose the fields to include in the Project Planner report.</p>
+      <div id="reportFieldList" class="report-field-grid"></div>
+      <div class="modal-actions">
+        <button id="cancelReportDialogBtn" class="secondary-btn" type="button">Cancel</button>
+        <button id="reportActionBtn" class="primary-btn" type="submit">Export Report</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="emailSendDialog" class="modal-dialog email-dialog">
+    <form id="emailSendForm" class="modal-form">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Planner Email</p>
+          <h3>Send Project Planner Email</h3>
+        </div>
+        <button id="closeEmailSendBtn" class="icon-close" type="button" aria-label="Close">X</button>
+      </div>
+      <div class="email-draft-grid">
+        <label class="span-2">
+          <span>To</span>
+          <input id="emailTo" type="email" multiple required placeholder="team@company.com">
+        </label>
+        <label class="span-2">
+          <span>Cc</span>
+          <input id="emailCc" type="email" multiple placeholder="manager@company.com">
+        </label>
+        <label class="span-2">
+          <span>Subject</span>
+          <input id="emailSubject" type="text" required maxlength="140">
+        </label>
+        <label class="span-2">
+          <span>Body</span>
+          <textarea id="emailBody" rows="5" required></textarea>
+        </label>
+        <div class="email-attachment-card span-2">
+          <span>PDF Attachment</span>
+          <strong id="emailAttachmentName">my-demo-project-planner.pdf</strong>
+          <small id="emailAttachmentMeta">PDF attachment ready</small>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="downloadEmailDraftBtn" class="secondary-btn" type="button">Download Outlook Draft</button>
+        <button id="cancelEmailSendBtn" class="secondary-btn" type="button">Cancel</button>
+        <button id="sendEmailBtn" class="primary-btn" type="submit">Send Email</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="profileInviteDialog" class="modal-dialog email-dialog">
+    <form id="profileInviteForm" class="modal-form">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Login Invite</p>
+          <h3>Send Profile Owner Email</h3>
+        </div>
+        <button id="closeProfileInviteBtn" class="icon-close" type="button" aria-label="Close">X</button>
+      </div>
+      <div class="email-draft-grid">
+        <label class="span-2">
+          <span>To</span>
+          <input id="profileInviteTo" type="email" required>
+        </label>
+        <label class="span-2">
+          <span>Subject</span>
+          <input id="profileInviteSubject" type="text" required maxlength="140">
+        </label>
+        <label class="span-2">
+          <span>Body</span>
+          <textarea id="profileInviteBody" rows="10" required></textarea>
+        </label>
+        <div class="email-attachment-card span-2">
+          <span>Temporary Access</span>
+          <strong id="profileInvitePassword">Temporary password</strong>
+          <small id="profileInviteMeta">Valid for 3 days</small>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="downloadProfileInviteBtn" class="secondary-btn" type="button">Download Outlook Draft</button>
+        <button id="cancelProfileInviteBtn" class="secondary-btn" type="button">Close</button>
+        <button id="sendProfileInviteBtn" class="primary-btn" type="submit">Send Invite Email</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js?v=20260628-5"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+.agents/
+.codex/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Runtime and dependency folders
+node_modules/
+dist/
+build/
+
+# Logs and local environment
+*.log
+.env
+.env.*
+!.env.example
+
